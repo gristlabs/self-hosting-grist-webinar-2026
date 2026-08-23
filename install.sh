@@ -2,9 +2,9 @@
 
 # One-step installer for a self-hosted Grist instance.
 #
-# Installs Docker/Docker Compose, downloads a sample Grist compose.yaml
-# containing a basic Traefik + Redis setup, suitable for deploying Grist to
-# the web, with automatic provisioning of Let's Encrypt TLS certificates.
+# Installs Docker and Docker Compose, downloads a sample Grist compose.yaml
+# containing a basic Traefik + Redis setup, and deploys it to the web with
+# automatic Let's Encrypt TLS certificate issuance and renewal.
 #
 # Usage:
 #   sudo /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/gristlabs/self-hosting-grist-webinar-2026/main/install.sh)"
@@ -243,7 +243,7 @@ print_boot_key() {
 }
 
 print_next_steps() {
-  echo "Manage your Grist server from the installation directory:"
+  echo "You can manage your Grist server from the installation directory:"
   echo
   echo "    cd $repo_path"
   echo
