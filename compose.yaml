@@ -1,0 +1,52 @@
+services:
+  grist:
+    image: gristlabs/grist:latest
+    environment:
+      GRIST_ORG_IN_PATH: "true"   # alternatively, GRIST_SINGLE_ORG: webinar for single-team operation
+
+      # Secret to sign session cookies with
+      GRIST_SESSION_SECRET: ${GRIST_SESSION_SECRET}
+
+      # Redis setup
+      REDIS_URL: redis://redis
+    volumes:
+      # Where to store persistent data, such as documents.
+      - ${PERSIST_DIR}/grist:/persist
+    labels:
+      - "traefik.http.services.grist.loadbalancer.server.port=8484"
+      - "traefik.http.routers.grist.rule=Host(`${GRIST_DOMAIN}`)"
+      - "traefik.http.routers.grist.tls.certresolver=letsencrypt"
+    depends_on:
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8484/status?db=1&redis=1"]
+      interval: 30s
+      retries: 3
+      timeout: 5s
+      start_period: 10s
+      start_interval: 5s
+
+
+  redis:
+    image: redis:alpine
+    volumes:
+      - ${PERSIST_DIR}/redis:/data
+
+  traefik:
+    image: traefik:latest
+    ports:
+      # HTTP Ports
+      - "80:80"
+      - "443:443"
+      # The Web UI (enabled by --api.insecure=true)
+      # - "8080:8080"
+    volumes:
+      # Set the config file for traefik - this is loaded automatically.
+      - ./configs/traefik-config.yml:/etc/traefik/traefik.yml
+      # Certificate location, if automatic certificate setup is enabled.
+      - ./configs/acme:/acme
+      # Traefik needs docker access when configured via docker labels.
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - grist
