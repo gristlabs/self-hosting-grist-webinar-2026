@@ -89,12 +89,8 @@ run_as_owner() {
 confirm() {
   local c
   say "This script will:"
-  have_docker || echo "  - Install Docker and the Docker Compose plugin"
-  if [ -n "$checkout" ] || [ -d "$repo_path" ]; then
-    echo "  - Use the Grist Docker Compose setup in:"
-  else
-    echo "  - Download a sample Grist Docker Compose setup to:"
-  fi
+  echo "  - Install Docker and the Docker Compose plugin"
+  echo "  - Download a sample Grist Docker Compose setup to:"
   echo
   echo "      $repo_path"
   echo
@@ -111,25 +107,19 @@ looks_like_domain() {
 }
 
 prompt_domain() {
-  local current="" answer prompt
-  if [ -f "$repo_path/.env" ]; then
-    current=$(sed -n 's/^GRIST_DOMAIN=//p' "$repo_path/.env" | head -1)
-  fi
-
-  prompt="Server domain name (e.g. grist.example.com): "
-  [ -n "$current" ] && prompt="Server domain name (e.g. grist.example.com) [$current]: "
+  local answer
 
   while :; do
-    read -r -p "$prompt" answer < /dev/tty || exit 130
-    domain=${answer:-$current}
+    read -r -p "Server domain name (e.g. grist.example.com): " answer < /dev/tty || exit 130
+    domain=$answer
     looks_like_domain "$domain" && break
     echo "Invalid domain name."
   done
 }
 
 install_docker() {
-  have_docker && return 0
   say "Installing Docker..."
+  have_docker && return 0
 
   {
     # Add Docker's official GPG key:
