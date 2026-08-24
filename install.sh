@@ -56,7 +56,7 @@ domain=""
 
 exec 3>&1 4>&2
 
-say() { printf '==> %s\n' "$*" >&3; }
+say() { printf '\n==> %s\n' "$*" >&3; }
 warn() { printf '%s\n' "$*" >&4; }
 
 on_exit() {
@@ -125,7 +125,6 @@ prompt_domain() {
     looks_like_domain "$domain" && break
     echo "Invalid domain name."
   done
-  echo
 }
 
 install_docker() {
