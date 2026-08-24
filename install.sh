@@ -228,6 +228,9 @@ print_next_steps() {
   echo
   echo "    cd $repo_path"
   echo
+  echo "From there, use Docker Compose to manage your Grist server:"
+  echo
+  echo "    docker compose ps                            # Check status"
   echo "    docker compose logs grist                    # View logs"
   echo "    docker compose restart                       # Restart Grist"
   echo "    docker compose down                          # Stop Grist"
@@ -235,6 +238,10 @@ print_next_steps() {
   echo "    docker compose pull && docker compose up -d  # Upgrade Grist"
   echo
   echo "NOTE: If Docker was installed by this script, log out and back in to use the commands above without sudo."
+  echo
+  echo "Grist documents and other server data are stored in:"
+  echo
+  echo "    $repo_path/persist"
   echo
 }
 

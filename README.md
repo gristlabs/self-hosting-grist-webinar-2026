@@ -126,6 +126,8 @@ The script will ask you for the domain name you set up in [Step 0: Prerequisites
 2. Download the Docker Compose setup, and the rest of the files, from this repository into a directory named `grist` (e.g. `/home/ubuntu/grist`)
 3. Download and start Grist and the rest of the services included in the Docker Compose setup (Traefik, Redis)
 
+The script can take a few minutes to complete. After it's done, you should see a line starting with "Grist is running" prompting you to visit your server URL to continue setup.
+
 #### Manual install
 
 First, install Docker Engine and the Docker Compose plugin by following [Docker's installation instructions](https://docs.docker.com/engine/install/) for your operating system. Then, follow the [post-installation steps](https://docs.docker.com/engine/install/linux-postinstall/) to grant your user the necessary permissions to use Docker without `sudo`, and log out and log back in for the permissions to take effect.
@@ -148,6 +150,8 @@ Fill in the following values and save the file:
 
 - `GRIST_DOMAIN`: The domain name you set up in [Step 0: Prerequisites](#step-0-prerequisites) (e.g. `grist.example.com`)
 - `GRIST_SESSION_SECRET`: A secure, random string. You can generate one with `openssl rand -hex 32`.
+
+> **Note**: `PERSIST_DIR` is pre-filled to point to `persist` in the `grist` directory. This is where Grist documents and other server data will be stored. You may change this setting to store data in a different location.
 
 Then, start Grist using Docker Compose:
 
@@ -272,14 +276,15 @@ If you chose the full edition of Grist and are interested in using it beyond the
 
 You can also join the [Grist community on Discord](https://discord.gg/MYKpYQ3fbP), where the `#self-hosting-questions` channel is a friendly place to ask for help if you get stuck.
 
-Here are some common commands you may want to run from the `grist` directory on your server.
+Here are some common commands you may want to run from the `grist` directory to manage your Grist server:
 
 ```sh
-docker compose logs grist                    # see Grist's logs
-docker compose restart                       # restart Grist
-docker compose down                          # stop Grist
-docker compose up -d                         # start Grist again
-docker compose pull && docker compose up -d  # upgrade Grist
+docker compose ps                            # Check status
+docker compose logs grist                    # View logs
+docker compose restart                       # Restart Grist
+docker compose down                          # Stop Grist
+docker compose up -d                         # Start Grist again
+docker compose pull && docker compose up -d  # Upgrade Grist
 ```
 
  You can [learn more about using Docker](https://www.docker.com/101-tutorial/) and [Docker Compose](https://docs.docker.com/compose/gettingstarted/) to manage and extend your setup and configuration, or explore other ways to self-host Grist, including:
