@@ -54,8 +54,6 @@ fi
 
 domain=""
 
-LOG=$(mktemp)
-
 exec 3>&1 4>&2
 
 say() { printf '==> %s\n' "$*" >&3; }
@@ -65,20 +63,11 @@ on_exit() {
   local status=$?
 
   case $status in
-    0|130|143) rm -f "$LOG"; return ;;
+    0|130|143) return ;;
   esac
 
   warn ""
-  if [ -s "$LOG" ]; then
-    warn "Something went wrong. The last few lines of output were:"
-    warn ""
-    tail -20 "$LOG" >&4
-    warn ""
-    warn "The full output is in $LOG"
-  else
-    warn "Something went wrong."
-    rm -f "$LOG"
-  fi
+  warn "Something went wrong. See output above."
   warn ""
 }
 trap on_exit EXIT
@@ -145,8 +134,8 @@ install_docker() {
 
   {
     # Add Docker's official GPG key:
-    apt update
-    apt install -y ca-certificates curl
+    apt-get -q update
+    apt-get -q install -y ca-certificates curl
     install -m 0755 -d /etc/apt/keyrings
     curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
     chmod a+r /etc/apt/keyrings/docker.asc
@@ -156,14 +145,14 @@ install_docker() {
       "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
       $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
       tee /etc/apt/sources.list.d/docker.list > /dev/null
-    apt update
-    apt upgrade -y
-    apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+    apt-get -q update
+    apt-get -q upgrade -y
+    apt-get -q install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 
     if [ "$OWNER" != "root" ]; then
       usermod -a -G docker "$OWNER"
     fi
-  } >>"$LOG" 2>&1
+  }
 }
 
 get_env_var() {
@@ -211,24 +200,24 @@ download_grist() {
 
   if [ -z "$checkout" ]; then
     {
-      command -v git >/dev/null 2>&1 || { apt update && apt install -y git; }
+      command -v git >/dev/null 2>&1 || { apt-get -q update && apt-get -q install -y git; }
       [ -d "$repo_path" ] || run_as_owner git clone --depth 1 "$REPO_URL" "$repo_path"
-    } >>"$LOG" 2>&1
+    }
   fi
 
   cd "$repo_path"
   write_env
-  docker compose pull >>"$LOG" 2>&1
+  docker compose pull
 }
 
 start_grist() {
   say "Starting Grist..."
-  docker compose up -d --wait --wait-timeout 120 >>"$LOG" 2>&1
+  docker compose up -d --wait --wait-timeout 120
 }
 
 print_boot_key() {
   local boot_key=""
-  boot_key=$(docker compose logs grist 2>>"$LOG" | tr -d '\342\224\202' |
+  boot_key=$(docker compose logs grist | tr -d '\342\224\202' |
              sed -n 's/.*BOOT KEY: *\([^[:space:]]\{1,\}\).*/\1/p' | tail -1)
 
   echo
@@ -239,6 +228,9 @@ print_boot_key() {
   else
     echo "Grist is running. Open https://$domain to continue setup."
   fi
+  echo
+  echo "NOTE: It can take up to a few minutes for Let's Encrypt TLS certificates to be issued."
+  echo "      During this time, your browser may warn you when visiting https://$domain."
   echo
 }
 
