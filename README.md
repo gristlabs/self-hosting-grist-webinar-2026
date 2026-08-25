@@ -218,7 +218,7 @@ If you don't have a preferred authentication method, we recommend **Sign in with
 
 To set it up:
 
-1. Click **Use getgrist.com sign-in**
+1. Under **Sign in with getgrist.com**, click **Configure**
 2. Click **Register your Grist server**. This opens a page on getgrist.com in a new tab.
 3. Log in or register for an account if prompted
 4. On the **Register your Grist server** page:
